@@ -404,7 +404,7 @@ function render(r) {
       )
     : null;
 
-  report.replaceChildren(head, checks, codebase, langs, contributors, largest);
+  report.replaceChildren(...[head, checks, codebase, langs, contributors, largest].filter(Boolean));
   report.hidden = false;
   head.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }

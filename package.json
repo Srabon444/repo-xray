@@ -1,0 +1,15 @@
+{
+  "name": "repo-xray",
+  "version": "1.0.0",
+  "description": "Scan a public GitHub repo: contributors, lines of code, languages, and leaked credentials across the whole git history.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

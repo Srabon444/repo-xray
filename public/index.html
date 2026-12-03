@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repo X-Ray</title>
+<meta name="description" content="Scan a public GitHub repo for contributors, lines of code and leaked credentials in its git history.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231f2a24'/%3E%3Crect x='3' y='3' width='4' height='10' fill='%23dcebd9'/%3E%3Crect x='9' y='3' width='4' height='10' fill='%23c23b22'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<div class="sheet">
+  <header class="banner">
+    <h1>Repo X&#8209;Ray</h1>
+    <p class="lede">Paste a public GitHub repo. Get who built it, how big it is, and whether a password or key ever slipped into its history.</p>
+  </header>
+
+  <form id="scan" class="console" novalidate>
+    <label for="url">Repository</label>
+    <div class="line">
+      <span class="caret" aria-hidden="true">&gt;</span>
+      <input id="url" name="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github.com/owner/repo" aria-describedby="hint">
+      <button id="go" type="submit">Scan repo</button>
+    </div>
+    <p id="hint" class="hint" role="status"></p>
+    <p class="samples">Try
+      <button type="button" class="sample" data-repo="sindresorhus/is">sindresorhus/is</button>
+      <button type="button" class="sample" data-repo="expressjs/express">expressjs/express</button>
+      <button type="button" class="sample" data-repo="octocat/Hello-World">octocat/Hello-World</button>
+    </p>
+  </form>
+
+  <section id="progress" class="feed" hidden>
+    <div class="feed-head"><span id="feed-title">Scanning</span><span id="timer">0:00</span></div>
+    <ol id="log" aria-live="polite"></ol>
+  </section>
+
+  <div id="report" hidden></div>
+
+  <footer class="colophon">
+    Runs on your machine. Clones into a temp folder, deletes it after. Secret detection is pattern-based: a pass means none of its rules matched, not a guarantee.
+  </footer>
+</div>
+</body>
+</html>

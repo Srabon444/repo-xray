@@ -1,16 +1,19 @@
 import { spawn } from 'node:child_process';
-import { mkdtemp, rm, readdir, stat } from 'node:fs/promises';
+import { chmod, copyFile, mkdtemp, rm, readdir, stat } from 'node:fs/promises';
+import { rmSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { tmpdir } from 'node:os';
 import { join, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { setImmediate as tick } from 'node:timers/promises';
 import { RULES, scanText, redact, sensitiveFile, isTestPath, isWeakRule, envHasSecret } from './secrets.js';
 
 export const TMP_PREFIX = 'repo-xray-';
 const MAX_BLOB = 5 * 1024 * 1024;
-const MAX_REPO_MB = Number(process.env.MAX_REPO_MB) || 1024;
-const CLONE_TIMEOUT_MS = (Number(process.env.CLONE_TIMEOUT_S) || 180) * 1000;
-const SCAN_BUDGET_MS = (Number(process.env.SCAN_BUDGET_S) || 150) * 1000;
+const ON_VERCEL = Boolean(process.env.VERCEL);
+const MAX_REPO_MB = Number(process.env.MAX_REPO_MB) || (ON_VERCEL ? 400 : 1024);
+const CLONE_TIMEOUT_MS = (Number(process.env.CLONE_TIMEOUT_S) || (ON_VERCEL ? 90 : 180)) * 1000;
+const SCAN_BUDGET_MS = (Number(process.env.SCAN_BUDGET_S) || (ON_VERCEL ? 140 : 150)) * 1000;
 const COMMIT_LOOKUP_MS = 30 * 1000;
 const MAX_FINDINGS = 200;
 
@@ -44,8 +47,34 @@ export function parseRepoInput(input) {
 
 const BASE_ARGS = ['-c', 'credential.helper=', '-c', 'core.quotePath=false', '-c', 'protocol.allow=never', '-c', 'protocol.https.allow=always', '-c', 'core.fsmonitor=false'];
 
-function gitEnv(home) {
+const BUNDLED_GIT = {
+  bin: fileURLToPath(new URL('./node_modules/dugite/git/bin/git', import.meta.url)),
+  remote: fileURLToPath(new URL('./node_modules/dugite/git/libexec/git-core/git-remote-http', import.meta.url)),
+  ca: fileURLToPath(new URL('./node_modules/dugite/git/ssl/cacert.pem', import.meta.url)),
+};
+
+let gitRuntime;
+
+function resolveGit() {
+  gitRuntime ??= (async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'rxgit-'));
+    try {
+      await copyFile(BUNDLED_GIT.bin, join(dir, 'git'));
+      await copyFile(BUNDLED_GIT.remote, join(dir, 'git-remote-https'));
+      await Promise.all(['git', 'git-remote-https'].map((f) => chmod(join(dir, f), 0o755)));
+      process.once('exit', () => rmSync(dir, { recursive: true, force: true }));
+      return { bin: join(dir, 'git'), env: { GIT_EXEC_PATH: dir, GIT_SSL_CAINFO: BUNDLED_GIT.ca } };
+    } catch {
+      await rm(dir, { recursive: true, force: true });
+      return { bin: 'git', env: {} };
+    }
+  })();
+  return gitRuntime;
+}
+
+function gitEnv(home, git) {
   const env = {
+    ...git.env,
     PATH: process.env.PATH,
     HOME: home,
     LC_ALL: 'C',
@@ -65,7 +94,7 @@ export const activeHomes = new Set();
 export async function createCtx(dir, signal) {
   const home = await mkdtemp(join(tmpdir(), TMP_PREFIX));
   activeHomes.add(home);
-  const ctx = { home, dir: dir ?? join(home, 'repo.git'), procs: new Set(), signal: signal ?? new AbortController().signal };
+  const ctx = { home, git: await resolveGit(), dir: dir ?? join(home, 'repo.git'), procs: new Set(), signal: signal ?? new AbortController().signal };
   ctx.signal.addEventListener('abort', () => killAll(ctx), { once: true });
   return ctx;
 }
@@ -88,9 +117,9 @@ export function killAll(ctx) {
 
 function spawnGit(ctx, args, { stdin = false, cwd = ctx.dir } = {}) {
   if (ctx.signal.aborted) throw new UserError('Cancelled.');
-  const p = spawn('git', [...BASE_ARGS, ...args], {
+  const p = spawn(ctx.git.bin, [...BASE_ARGS, ...args], {
     cwd,
-    env: gitEnv(ctx.home),
+    env: gitEnv(ctx.home, ctx.git),
     stdio: [stdin ? 'pipe' : 'ignore', 'pipe', 'pipe'],
     detached: true,
   });

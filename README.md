@@ -17,7 +17,9 @@ npm start          # http://127.0.0.1:4321
 npm test
 ```
 
-Needs Node 20+ and `git` on `PATH`. No dependencies.
+Needs Node 20+. `npm install` downloads a portable git build ([dugite](https://github.com/desktop/dugite), checksum-verified); without it the system `git` is used.
+
+Deploys to Vercel as is (zero-config `server.js`, no env vars). There the defaults drop to a 400 MB repo limit, a 90 s clone and a 140 s scan budget so a scan fits the 300 s function limit.
 
 | Env | Default | |
 |---|---|---|

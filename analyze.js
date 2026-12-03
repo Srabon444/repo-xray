@@ -153,7 +153,9 @@ async function clone(ctx, url) {
     }
   }, 1000);
   try {
-    const r = await collect(p);
+    const r = await collect(p).catch((e) => {
+      throw e.code === 'ENOENT' ? new UserError('git is not installed on this server, so repositories cannot be cloned here.') : e;
+    });
     if (ctx.signal.aborted) throw new UserError('Cancelled.');
     if (reason === 'timeout') throw new UserError(`Clone took longer than ${CLONE_TIMEOUT_MS / 1000}s — repository too large for this tool.`);
     if (reason === 'size') throw new UserError(`Repository is larger than the ${MAX_REPO_MB} MB limit.`);

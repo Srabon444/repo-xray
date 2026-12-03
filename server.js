@@ -13,6 +13,7 @@ const ALLOWED_HOSTS = new Set([
   `localhost:${PORT}`,
   `127.0.0.1:${PORT}`,
   `[::1]:${PORT}`,
+  ...[process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL].filter(Boolean),
   ...(process.env.ALLOWED_HOSTS?.split(',').map((h) => h.trim()).filter(Boolean) ?? []),
 ]);
 
@@ -53,7 +54,7 @@ function readBody(req) {
 
 async function handleAnalyze(req, res) {
   const origin = req.headers.origin;
-  if (origin && origin !== `http://${req.headers.host}`) return sendJson(res, 403, { error: 'Cross-origin requests are not allowed.' });
+  if (origin && URL.parse(origin)?.host !== req.headers.host) return sendJson(res, 403, { error: 'Cross-origin requests are not allowed.' });
   if (!String(req.headers['content-type']).startsWith('application/json')) return sendJson(res, 415, { error: 'Expected application/json.' });
 
   let body;

@@ -14,7 +14,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --desk: #070907;
     --paper: #121711;
     --band: #19221a;
@@ -27,6 +27,20 @@
     --warn: #f0b44c;
     color-scheme: dark;
   }
+}
+
+:root[data-theme="dark"] {
+  --desk: #070907;
+  --paper: #121711;
+  --band: #19221a;
+  --ink: #d5e6cf;
+  --muted: #8c9c8e;
+  --perf: #2b352b;
+  --red: #ff7a5c;
+  --red-wash: #2a1612;
+  --ok: #6fd294;
+  --warn: #f0b44c;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -66,6 +80,28 @@ a { color: inherit; text-underline-offset: 3px; }
 .sheet::before { left: 0; border-right: 2px dashed var(--perf); }
 .sheet::after { right: 0; border-left: 2px dashed var(--perf); }
 
+.banner { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 0 16px; }
+
+.theme {
+  display: flex;
+  margin-top: 6px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: .8rem;
+}
+
+.theme span { padding: 2px 8px; }
+
+.theme[data-current="light"] [data-t="light"],
+.theme[data-current="dark"] [data-t="dark"] { background: var(--ink); color: var(--paper); }
+
+.theme:hover { border-color: var(--red); }
+
+.theme[hidden] { display: none; }
+
 .banner h1 {
   margin: 0;
   font-size: clamp(2.5rem, 8vw, 4.4rem);
@@ -75,7 +111,7 @@ a { color: inherit; text-underline-offset: 3px; }
   text-shadow: .05em .045em 0 color-mix(in srgb, var(--red) 55%, transparent);
 }
 
-.lede { max-width: 60ch; margin: 16px 0 0; color: var(--muted); }
+.lede { grid-column: 1 / -1; max-width: 60ch; margin: 16px 0 0; color: var(--muted); }
 
 .console { margin-top: 36px; }
 
@@ -281,6 +317,8 @@ td.path { overflow-wrap: anywhere; min-width: 16ch; }
 @media (max-width: 680px) {
   .sheet { margin: 0; padding: 28px 16px 28px; box-shadow: none; }
   .sheet::before, .sheet::after { display: none; }
+  .banner { grid-template-columns: 1fr; }
+  .theme { order: -1; justify-self: end; margin: 0 0 14px; }
   .line { display: grid; grid-template-columns: auto 1fr; }
   #go { grid-column: 1 / -1; }
   .ledger { columns: 1; }

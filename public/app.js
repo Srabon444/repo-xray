@@ -53,6 +53,10 @@ function bar(pct, cells = 20) {
 const form = $('#scan');
 const input = $('#url');
 const hint = $('#hint');
+const clear = $('#clear');
+const syncClear = () => {
+  clear.hidden = !input.value || input.readOnly;
+};
 const go = $('#go');
 const log = $('#log');
 const report = $('#report');
@@ -68,6 +72,7 @@ function setBusy(busy) {
   go.textContent = busy ? 'Stop scan' : 'Scan repo';
   go.classList.toggle('stop', busy);
   input.readOnly = busy;
+  syncClear();
 }
 
 function logLine(stage, msg) {
@@ -183,12 +188,30 @@ form.addEventListener('submit', (e) => {
   else scan(input.value);
 });
 
-input.addEventListener('input', () => hint.textContent && setHint(''));
+input.addEventListener('input', () => {
+  if (hint.textContent) setHint('');
+  syncClear();
+});
+
+clear.addEventListener('click', () => {
+  input.value = '';
+  setHint('');
+  syncClear();
+  input.focus();
+});
+
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !clear.hidden) {
+    e.preventDefault();
+    clear.click();
+  }
+});
 
 document.querySelectorAll('.sample').forEach((b) =>
   b.addEventListener('click', () => {
     if (controller) return;
     input.value = `github.com/${b.dataset.repo}`;
+    syncClear();
     scan(input.value);
   }),
 );
@@ -389,5 +412,6 @@ function render(r) {
 const preset = new URLSearchParams(location.search).get('repo');
 if (preset) {
   input.value = `github.com/${preset}`;
+  syncClear();
   go.focus();
 }

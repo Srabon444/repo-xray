@@ -22,7 +22,10 @@
     <label for="url">Repository</label>
     <div class="line">
       <span class="caret" aria-hidden="true">&gt;</span>
-      <input id="url" name="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github.com/owner/repo" aria-describedby="hint">
+      <span class="field">
+        <input id="url" name="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github.com/owner/repo" aria-describedby="hint">
+        <button type="button" id="clear" class="clear" aria-label="Clear repository" title="Clear (Esc)" hidden>&times;</button>
+      </span>
       <button id="go" type="submit">Scan repo</button>
     </div>
     <p id="hint" class="hint" role="status"></p>

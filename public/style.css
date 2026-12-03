@@ -121,10 +121,29 @@ a { color: inherit; text-underline-offset: 3px; }
 
 .caret { align-self: center; font-weight: 700; font-size: 1.2rem; }
 
+.field { position: relative; flex: 1; display: flex; min-width: 0; }
+
+.clear {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.clear:hover { color: var(--red); }
+
 #url {
   flex: 1;
   min-width: 0;
-  padding: 8px 2px;
+  padding: 8px 2.2rem 8px 2px;
   border: 0;
   border-bottom: 2px solid var(--ink);
   border-radius: 0;

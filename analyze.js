@@ -574,14 +574,14 @@ export async function analyzeDir(ctx, emit = () => {}) {
   const checks = [
     {
       id: 'head-secrets',
-      title: 'No credentials in the current code',
+      titles: { pass: 'No credentials in the current code', fail: 'Credentials found in the current code', warn: 'Current code could not be fully checked' },
       status: headFound.length ? 'fail' : !hasHead || headIncomplete ? 'warn' : 'pass',
       note: !hasHead ? 'No default branch to check.' : headIncomplete ? 'Some files were too large or the time budget ran out.' : null,
       findings: headFound.map(shape),
     },
     {
       id: 'history-secrets',
-      title: 'No credentials anywhere in git history',
+      titles: { pass: 'No credentials anywhere in git history', fail: 'Credentials found in git history', warn: 'Git history could not be fully checked' },
       status: found.length ? 'fail' : empty || incomplete || skippedLarge > 0 ? 'warn' : 'pass',
       note: empty
         ? 'Repository is empty.'
@@ -595,12 +595,17 @@ export async function analyzeDir(ctx, emit = () => {}) {
     },
     {
       id: 'sensitive-files',
-      title: 'No secret files (.env, SSH keys, keystores) ever committed',
+      titles: { pass: 'No secret files (.env, SSH keys, keystores) ever committed', fail: 'Secret files (.env, SSH keys, keystores) were committed', warn: 'Secret files could not be checked' },
       status: sensitive.size ? 'fail' : empty ? 'warn' : 'pass',
       note: empty ? 'Repository is empty.' : null,
       findings: [...sensitive.values()].map(shapeFile),
     },
   ];
+
+  for (const c of checks) {
+    c.title = c.titles[c.status];
+    delete c.titles;
+  }
 
   const langs = new Map();
   let lines = 0;

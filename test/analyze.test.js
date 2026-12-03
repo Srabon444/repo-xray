@@ -214,3 +214,15 @@ test('contributors merge by email, login and name, but never across different Gi
   assert.equal(r.contributors.total, 3);
   assert.deepEqual(list, [['alex', 1], ['alex2', 1], [null, 3]]);
 });
+
+test('check titles describe the outcome, not the goal', async () => {
+  const r = await run(repo((dir, g) => {
+    writeFileSync(join(dir, 'a.js'), `k="${KEY}"\n`);
+    g('add', '-A');
+    g('commit', '-qm', 'init');
+  }));
+  const titles = Object.fromEntries(r.checks.map((c) => [c.id, `${c.status}: ${c.title}`]));
+  assert.equal(titles['head-secrets'], 'fail: Credentials found in the current code');
+  assert.equal(titles['history-secrets'], 'fail: Credentials found in git history');
+  assert.equal(titles['sensitive-files'], 'pass: No secret files (.env, SSH keys, keystores) ever committed');
+});

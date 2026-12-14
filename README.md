@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://repo-xray-beta.vercel.app"><img alt="live repo-xray" src="https://img.shields.io/badge/live-repo--xray-14b8a6?style=flat-square&logo=vercel&logoColor=white"></a>
-  <img alt="Node >=20" src="https://img.shields.io/badge/Node-%3E%3D20-339933?style=flat-square&logo=nodedotjs&logoColor=white">
+  <img alt="Node &gt;=20" src="https://img.shields.io/badge/Node-%3E%3D20-339933?style=flat-square&logo=nodedotjs&logoColor=white">
   <img alt="scans every branch and tag" src="https://img.shields.io/badge/scans-every%20branch%20and%20tag-0b5c55?style=flat-square">
   <img alt="JavaScript no build" src="https://img.shields.io/badge/JavaScript-no%20build-F7DF1E?style=flat-square&logo=javascript&logoColor=white">
 </p>
